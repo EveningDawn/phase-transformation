@@ -25,45 +25,53 @@ REQUIREMENTS
 Python 3 with: numpy, scipy, pandas, scikit-image, tifffile, pillow,
 openpyxl, psutil, tqdm (optional, for progress bars).
 
-  pip install numpy scipy pandas scikit-image tifffile pillow openpyxl psutil tqdm
--------------------------------------------------------------------------------------
-
-
 FOLDER LAYOUT
 -------------------
 Place the notebook in a project folder laid out like this
 (the paths are relative to that folder):
 
-  <project>/
-    Integrated_ring_solid_experiment.ipynb
-    rawdata/                    raw dataset frames (.tif), 4000 frames
-    validation_dataset/         validation dataset frames (.tif), 3000 frames
-    rawdata_sequence.xlsx       ground truth for the raw dataset
-    validation_sequence.xlsx    ground truth for the validation dataset
-    Results/                    created automatically
+    project/
+  
+      Integrated_ring_solid_experiment.ipynb
+      
+      rawdata/                    raw dataset frames (.tif), 4000 frames
+      
+      validation_dataset/         validation dataset frames (.tif), 3000 frames
+      
+      rawdata_sequence.xlsx       ground truth for the raw dataset
+      
+      validation_sequence.xlsx    ground truth for the validation dataset
+      
+      Results/                    created automatically
 -------------------------------------------------------------------------------------
 
 
 CHANGING PATHS
 -------------------
 All paths are in the Config cell, inside the 'R' and 'V' branches:
-   INPUT_FOLDER         folder with the image frames
-   OUTPUT_BASE_FOLDER   folder for results and overlays
-   OUTPUT_FILE          the .txt result file
-   GROUND_TRUTH_FILE    ground-truth .xlsx; set to '' to skip the accuracy table
+
+- INPUT_FOLDER         folder with the image frames
+- OUTPUT_BASE_FOLDER   folder for results and overlays
+- OUTPUT_FILE          the .txt result file
+- GROUND_TRUTH_FILE    ground-truth .xlsx; set to '' to skip the accuracy table
+   
 Absolute paths also work, e.g. INPUT_FOLDER = r"F:\ADPT\validation_dataset/".
+
 -------------------------------------------------------------------------------------
 
 
 KEY SETTINGS (Config cell)
 ---------------------------
+
    N_WORKERS               worker threads for ring detection (default 24)
    ENABLE_OVERLAY          True saves a ring-overlay PNG per frame (slower)
+   
 -------------------------------------------------------------------------------------
 
 
 QUICK START
 ----------------
+
 1. Open the notebook, then choose the dataset in the Config cell:
        dataset = 'V'     validation dataset 
    or	
@@ -73,8 +81,9 @@ QUICK START
    After editing OMP settings in Setup, restart the kernel first.
 
 The result is written to:
-   Results/validation/Integrated_ring_solid_experiment_result.txt   (dataset 'V')
-   Results/rawdata/Integrated_ring_solid_experiment_result.txt      (dataset 'R')
+ - Results/validation/Integrated_ring_solid_experiment_result.txt   (dataset 'V')
+ - Results/rawdata/Integrated_ring_solid_experiment_result.txt      (dataset 'R')
+   
 -------------------------------------------------------------------------------------
 
 
@@ -93,10 +102,12 @@ OUTPUT (.txt)
 
 EXPECTED RESULTS
 ------------------
-   Dataset      Center       Accuracy   Status    Run time*
-   Validation   given        96.63%     SUCCESS   ~2.3 min
-   Validation   calculated   96.47%     SUCCESS   ~2.3 min
-   Raw          given        99.98%     SUCCESS   ~3.5 min
-   Raw          calculated   99.98%     SUCCESS   ~3.5 min
-   * Intel Core i9-13900K, 24 worker threads, NVMe SSD, center given.
+- Dataset      Center       Accuracy   Status    Run time*
+- Validation   given        96.63%     SUCCESS   ~2.3 min
+- Validation   calculated   96.47%     SUCCESS   ~2.3 min
+- Raw          given        99.98%     SUCCESS   ~3.5 min
+- Raw          calculated   99.98%     SUCCESS   ~3.5 min
+
+Note that the program used Intel Core i9-13900K, 24 worker threads, NVMe SSD, center given.
+
 ---------------------------------------------------------------------------------------
