@@ -1,38 +1,34 @@
-# phase-transformation
 Integrated Ring Detection, Solid Identification and Experiment Status
+Final version, 11-16-2026
 =====================================================================
 
-REQUIRED FILES:
---------------------
-(1) Notebook:  Integrated_ring_solid_experiment.ipynb
+Notebook:  Integrated_ring_solid_experiment_11-16-2026_final.ipynb
 
-In one run it:
-  1. detects diffraction rings in every frame (multi-threaded),
-  2. labels each frame (solid N, liquid, or mixed) and tracks solid phases,
-  3. compares the labels with a ground-truth sequence,
-  4. classifies the experiment as SUCCESS, ANOMALY, or FAIL.
+WHAT IS NEW IN THIS VERSION
+---------------------------
+  - Channels C + D by default (best accuracy on both datasets).
+  - 16 worker processes instead of 24 threads.
+  - Faster ring detection: the slow full-image steps now work only on the
+    pixels that matter. Rings, labels and accuracy are identical to the
+    previous version with the same channels.
+  - Optional onset backtracking for new solids (off by default, see below).
 
-(2) rawdata_sequence.xlsx       ground truth for the raw dataset
-    OR
-    validation_sequence.xlsx    ground truth for the validation dataset
-
-(3) validation dataset (3000 frames) 
-    OR
-    raw dataset (4000 frames)
 
 REQUIREMENTS
--------------------
+------------
 Python 3 with: numpy, scipy, pandas, scikit-image, tifffile, pillow,
 openpyxl, psutil, tqdm (optional, for progress bars).
 
+  pip install numpy scipy pandas scikit-image tifffile pillow openpyxl psutil tqdm
+
+
 FOLDER LAYOUT
--------------------
-Place the notebook in a project folder laid out like this
-(the paths are relative to that folder):
+-------------
+Paths are relative to the folder that holds the notebook:
 
     project/
   
-      Integrated_ring_solid_experiment.ipynb
+      Integrated_ring_solid_experiment_11-16-2026_final.ipynb
       
       rawdata/                    raw dataset frames (.tif), 4000 frames
       
@@ -41,54 +37,59 @@ Place the notebook in a project folder laid out like this
       rawdata_sequence.xlsx       ground truth for the raw dataset
       
       validation_sequence.xlsx    ground truth for the validation dataset
-      
-      Results/                    created automatically
--------------------------------------------------------------------------------------
+    
+
+QUICK START
+-----------
+1. In the Config cell, choose the dataset:
+
+       dataset = 'V'     validation dataset
+   
+       dataset = 'R'     raw dataset
+   
+2. Run the cells in order: Setup, Config, Library, solid identification
+   library, Initialize, Run.
+   
+   After changing any setting, run the cells again from Config.
+   
+   (The worker processes copy the Setup, Config and Library cells as last
+   run, into Results/<dataset>/_worker/_ring_worker.py.)
+
+The results are written to:
+
+   - Results/validation/Integrated_ring_solid_experiment_11-16-2026_final_result.txt
+   - Results/rawdata/Integrated_ring_solid_experiment_11-16-2026_final_result.txt
 
 
 CHANGING PATHS
--------------------
+--------------
 All paths are in the Config cell, inside the 'R' and 'V' branches:
 
-- INPUT_FOLDER         folder with the image frames
-- OUTPUT_BASE_FOLDER   folder for results and overlays
-- OUTPUT_FILE          the .txt result file
-- GROUND_TRUTH_FILE    ground-truth .xlsx; set to '' to skip the accuracy table
+     INPUT_FOLDER         folder with the image frames
+     
+     OUTPUT_BASE_FOLDER   folder for results
+     
+     OUTPUT_FILE          the .txt result file
+     
+     GROUND_TRUTH_FILE    ground-truth .xlsx; set to '' to skip the accuracy table
    
 Absolute paths also work, e.g. INPUT_FOLDER = r"F:\ADPT\validation_dataset/".
 
--------------------------------------------------------------------------------------
 
-
-KEY SETTINGS (Config cell)
----------------------------
-
-   N_WORKERS               worker threads for ring detection (default 24)
-   ENABLE_OVERLAY          True saves a ring-overlay PNG per frame (slower)
+BEAM CENTER
+-----------
+CALIBRATION_CENTER in each branch of the Config cell:
+  
+     Raw dataset         given (700.5, 812.91)
+     
+     Validation dataset  given (761.88, 769.05)
    
--------------------------------------------------------------------------------------
-
-
-QUICK START
-----------------
-
-1. Open the notebook, then choose the dataset in the Config cell:
-       dataset = 'V'     validation dataset 
-   or	
-       dataset = 'R'     raw dataset
-2. Run the cells in order: Setup, Config, both Library cells, Initialize, Run.
-   After changing Config, rerun Config, Initialize and Run.
-   After editing OMP settings in Setup, restart the kernel first.
-
-The result is written to:
- - Results/validation/Integrated_ring_solid_experiment_result.txt   (dataset 'V')
- - Results/rawdata/Integrated_ring_solid_experiment_result.txt      (dataset 'R')
-   
--------------------------------------------------------------------------------------
+Set CALIBRATION_CENTER = None to calculate the center from the data
+(sharpness method, CENTER_SAMPLE_FRAMES = 40 frames). This adds a few minutes.
 
 
 OUTPUT (.txt)
-------------------
+-------------
   - Prediction table: frame ranges, predicted label, ground-truth label, match (yes/no)
   - Prediction accuracy (frame level)
   - Experiment status and reason:
@@ -97,17 +98,43 @@ OUTPUT (.txt)
        FAIL      no liquid, and no solid spans the whole dataset
   - Beam center used (given or calculated)
   - Start time, end time, total run time
----------------------------------------------------------------------------------------
 
 
-EXPECTED RESULTS
-------------------
-- Dataset      Center       Accuracy   Status    Run time*
-- Validation   given        96.63%     SUCCESS   ~2.3 min
-- Validation   calculated   96.47%     SUCCESS   ~2.3 min
-- Raw          given        99.98%     SUCCESS   ~3.5 min
-- Raw          calculated   99.98%     SUCCESS   ~3.5 min
+EXPECTED RESULTS (channels CD, given center)
+--------------------------------------------
+       Dataset      Accuracy   Status    Run time*
+       
+       Validation   98.00%     SUCCESS   40.7 s
+       
+       Raw          99.98%     SUCCESS   55.0 s
+   
+   * The original version (channels ACDE, 24 threads) took 136.2 s (96.63%) and 210.6 s (99.98%).
 
-Note that the program used Intel Core i9-13900K, 24 worker threads, NVMe SSD, center given.
 
----------------------------------------------------------------------------------------
+KEY SETTINGS (Config cell)
+--------------------------
+     ENABLE_CHANNEL_A            A: global radial-profile peaks       (False)
+     
+     ENABLE_BLOB_CHANNEL         C: blob clusters                     (True)
+     
+     ENABLE_SINGLE_BLOB_CHANNEL  D: single significant blob           (True)
+     
+     ENABLE_ELONGATED_CHANNEL    E: elongated streak                  (False)
+     
+     N_WORKERS                   number of workers (16)
+     
+     USE_PROCESSES               True = worker processes, False = threads
+     
+     ENABLE_OVERLAY              True saves a ring-overlay PNG per frame (slower)
+     
+     HOMOGENEITY_THRESHOLD       GLCM value below which a frame is liquid (0.80)
+     
+     FRAME_START, FRAME_END      restrict the run to a frame range (None = all)
+   
+The diffuse sampling band and the halo exclusion band are not preset; both
+are derived from the liquid frames of each run.
+
+Do not use channel A alone: it misses the spotty rings of solid 3 in the
+raw dataset (2.77% accuracy).
+
+ONSET BACKTRACKING (optional, off by default)
